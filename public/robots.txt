@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /personal-website/_kitchensink/
+Disallow: /_kitchensink/
 
-Sitemap: https://ruifilipesilva.github.io/personal-website/sitemap-index.xml
+Sitemap: https://ruifilsilva.com/sitemap-index.xml

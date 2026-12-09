@@ -3,24 +3,16 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 /**
- * GitHub Pages
- * ------------
- * O repositório chama-se `personal-website`, por isso o site é servido em
- * https://ruifilipesilva.github.io/personal-website/ e precisa de `base`.
+ * GitHub Pages com domínio próprio
+ * --------------------------------
+ * Servido em https://ruifilsilva.com (ficheiro `public/CNAME`), na raiz do domínio,
+ * por isso não há `base`. Sem domínio próprio, o site ficaria em
+ * https://ruifilipesilva.github.io/personal-website/ e precisaria de `base: '/personal-website'`.
  *
- * - Se o repositório passar a chamar-se `RuiFilipeSilva.github.io`:
- *   remove `base` (fica servido na raiz).
- * - Domínio próprio (ex. ruisilva.dev):
- *   1. cria `public/CNAME` com uma única linha: `ruisilva.dev`
- *   2. muda `site` para `https://ruisilva.dev` e remove `base`
- *   3. configura o DNS (registos A/AAAA ou CNAME) como indica a documentação do GitHub Pages.
- *
- * Todos os links internos e assets usam `withBase()` (src/utils/url.ts),
- * por isso basta mudar estes dois valores.
+ * Todos os links internos e assets usam `withBase()` (src/utils/url.ts).
  */
 export default defineConfig({
-  site: 'https://ruifilipesilva.github.io',
-  base: '/personal-website',
+  site: 'https://ruifilsilva.com',
   trailingSlash: 'ignore',
   output: 'static',
   build: {

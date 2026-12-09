@@ -4,7 +4,7 @@ Site pessoal de página única do Rui Silva, full-stack developer (Node.js / Nes
 Feito com [Astro](https://astro.build): HTML estático, zero JavaScript no cliente,
 fontes self-hosted e sem pedidos a terceiros.
 
-🔗 https://ruifilipesilva.github.io/personal-website/
+🔗 https://ruifilsilva.com/
 
 ## Requisitos
 
@@ -15,7 +15,7 @@ fontes self-hosted e sem pedidos a terceiros.
 
 ```bash
 npm install
-npm run dev       # servidor local em http://localhost:4321/personal-website/
+npm run dev       # servidor local em http://localhost:4321/
 npm run build     # gera o site estático em dist/
 npm run preview   # serve o dist/ localmente
 ```
@@ -90,9 +90,9 @@ os **organismos** importam moléculas e átomos, e o `index.astro` só importa o
    Também se pode lançar à mão em **Actions → Deploy → Run workflow**.
 3. Cada PR corre o [`ci.yml`](.github/workflows/ci.yml): `astro check`, ESLint, Prettier, build e um limite de 5 kB gzip para o JS no cliente.
 
-O repositório chama-se `personal-website`, por isso o `astro.config.mjs` usa `base: '/personal-website'`.
-Se o repositório passar a ser `RuiFilipeSilva.github.io`, ou se usares um domínio próprio (ficheiro `public/CNAME`),
-segue o comentário no topo do [`astro.config.mjs`](astro.config.mjs) e atualiza o URL do sitemap no `public/robots.txt`.
+O site é servido no domínio próprio `ruifilsilva.com` (ficheiro [`public/CNAME`](public/CNAME)), na raiz, por isso o
+`astro.config.mjs` não tem `base`. Se mudares de domínio, atualiza o `public/CNAME`, o `site` no
+[`astro.config.mjs`](astro.config.mjs) e o URL do sitemap no `public/robots.txt`.
 
 ## TODOs por preencher
 

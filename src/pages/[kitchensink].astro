@@ -1,0 +1,205 @@
+---
+/**
+ * /_kitchensink — todos os átomos e moléculas isolados, para desenvolvimento.
+ * Páginas começadas por "_" não geram rota no Astro, por isso usamos uma
+ * rota dinâmica com um único caminho. Fica com noindex e fora do sitemap.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/atoms/Button.astro';
+import Tag from '../components/atoms/Tag.astro';
+import Eyebrow from '../components/atoms/Eyebrow.astro';
+import SpanBar from '../components/atoms/SpanBar.astro';
+import Icon from '../components/atoms/Icon.astro';
+import Logo from '../components/atoms/Logo.astro';
+import { icons, type IconName } from '../components/atoms/icons';
+import TraceRow from '../components/molecules/TraceRow.astro';
+import SectionHeading from '../components/molecules/SectionHeading.astro';
+import ServiceCard from '../components/molecules/ServiceCard.astro';
+import ProjectCard from '../components/molecules/ProjectCard.astro';
+import ExperienceItem from '../components/molecules/ExperienceItem.astro';
+import NavLinks from '../components/molecules/NavLinks.astro';
+import { getContent } from '../data';
+
+export function getStaticPaths() {
+  return [{ params: { kitchensink: '_kitchensink' } }];
+}
+
+const c = getContent('pt');
+const iconNames = Object.keys(icons) as IconName[];
+const [project] = c.projects;
+const [service] = c.services;
+const [job] = c.experience;
+---
+
+<BaseLayout
+  seo={{ ...c.seo, title: 'Kitchensink — componentes' }}
+  person={c.person}
+  skipLinkLabel={c.ui.skipLink}
+  path="/_kitchensink/"
+  noindex
+  structuredData={false}
+>
+  <main id="conteudo" class="container ks">
+    <h1>Kitchensink</h1>
+
+    <section>
+      <h2>atoms/</h2>
+      <div class="demo">
+        <h3>Button</h3>
+        <div class="row">
+          <Button href="#">Primário</Button>
+          <Button href="#" variant="secondary">
+            Secundário
+          </Button>
+          <Button href="#" size="lg">
+            Grande
+          </Button>
+        </div>
+        <div class="row on-accent">
+          <Button href="#" variant="dark">
+            Escuro
+          </Button>
+          <Button href="#" variant="outline-dark">
+            Contorno
+          </Button>
+        </div>
+      </div>
+      <div class="demo">
+        <h3>Tag</h3>
+        <div class="row">
+          <Tag>NestJS</Tag>
+          <Tag>Redis</Tag>
+          <Tag>BullMQ</Tag>
+        </div>
+      </div>
+      <div class="demo">
+        <h3>Eyebrow</h3>
+        <Eyebrow text="01 / serviços" />
+        <Eyebrow text="$ whoami → backend developer" tone="subtle" />
+      </div>
+      <div class="demo">
+        <h3>SpanBar</h3>
+        <SpanBar width={60} color="cyan" />
+        <SpanBar offset={20} width={40} />
+      </div>
+      <div class="demo">
+        <h3>Icon</h3>
+        <div class="row">
+          {iconNames.map((name) => (
+            <span class="icon-cell">
+              <Icon name={name} />
+              <code>{name}</code>
+            </span>
+          ))}
+        </div>
+      </div>
+      <div class="demo">
+        <h3>Logo</h3>
+        <Logo href="#" />
+      </div>
+    </section>
+
+    <section>
+      <h2>molecules/</h2>
+      <div class="demo trace">
+        <h3>TraceRow</h3>
+        {c.trace.spans.map((s, i) => (
+          <TraceRow
+            label={s.label}
+            depth={s.depth}
+            offset={s.offset}
+            width={s.width}
+            color={s.color}
+            index={i}
+          />
+        ))}
+      </div>
+      <div class="demo">
+        <h3>SectionHeading</h3>
+        <SectionHeading eyebrow="02 / projetos" title="Trabalho em produção" id="ks-heading" />
+      </div>
+      <div class="demo">
+        <h3>ServiceCard</h3>
+        {service && <ServiceCard {...service} open />}
+      </div>
+      <div class="demo narrow">
+        <h3>ProjectCard</h3>
+        {project && <ProjectCard {...project} tagsLabel={c.ui.techStripLabel} />}
+      </div>
+      <div class="demo">
+        <h3>ExperienceItem</h3>
+        <ol>{job && <ExperienceItem {...job} />}</ol>
+      </div>
+      <div class="demo">
+        <h3>NavLinks</h3>
+        <NavLinks items={c.nav} label="Exemplo inline" />
+        <NavLinks items={c.nav} label="Exemplo stacked" variant="stacked" />
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .ks {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: var(--space-8);
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  h2 {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+  }
+
+  .demo {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+  }
+
+  .demo > h3 {
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .on-accent {
+    padding: var(--space-4);
+    background: var(--color-accent);
+    border-radius: var(--radius-md);
+  }
+
+  .icon-cell {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    font-size: 0.75rem;
+  }
+
+  .trace {
+    container-type: inline-size;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+  }
+
+  .narrow {
+    max-width: 420px;
+  }
+</style>

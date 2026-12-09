@@ -1,0 +1,45 @@
+---
+/**
+ * Molecule: SectionHeading — Eyebrow + <h2>. O `id` do h2 serve para o
+ * `aria-labelledby` da secção. Slot `action` opcional (ex. link "GitHub ↗").
+ */
+import Eyebrow from '../atoms/Eyebrow.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  id: string;
+}
+
+const { eyebrow, title, id } = Astro.props;
+const hasAction = Astro.slots.has('action');
+---
+
+<div class:list={['heading', { 'heading--with-action': hasAction }]}>
+  <div class="text">
+    <Eyebrow text={eyebrow} />
+    <h2 id={id}>{title}</h2>
+  </div>
+  {hasAction && <slot name="action" />}
+</div>
+
+<style>
+  .heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: end;
+    justify-content: space-between;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  h2 {
+    font-size: var(--fs-h2);
+    letter-spacing: -0.02em;
+  }
+</style>

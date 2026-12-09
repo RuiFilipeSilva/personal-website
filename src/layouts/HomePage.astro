@@ -1,0 +1,74 @@
+---
+/**
+ * HomePage — a página única, para qualquer língua. Só compõe organismos;
+ * todo o conteúdo vem de `src/data/` através de `getContent(locale)`.
+ * As páginas (`src/pages/index.astro`, `src/pages/en/index.astro`) só escolhem o locale.
+ */
+import BaseLayout from './BaseLayout.astro';
+import SiteHeader from '../components/organisms/SiteHeader.astro';
+import Hero from '../components/organisms/Hero.astro';
+import TracePanel from '../components/organisms/TracePanel.astro';
+import TechStrip from '../components/organisms/TechStrip.astro';
+import ServicesGrid from '../components/organisms/ServicesGrid.astro';
+import ProjectsSection from '../components/organisms/ProjectsSection.astro';
+import ExperienceList from '../components/organisms/ExperienceList.astro';
+import AboutSection from '../components/organisms/AboutSection.astro';
+import ContactCTA from '../components/organisms/ContactCTA.astro';
+import SiteFooter from '../components/organisms/SiteFooter.astro';
+import MobileActionBar from '../components/organisms/MobileActionBar.astro';
+import { getContent, localeMeta, type Locale } from '../data';
+import { withBase } from '../utils/url';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const c = getContent(locale);
+const cvHref = withBase(c.person.cv);
+const switchHref = withBase(localeMeta[c.ui.languageSwitch.locale].path);
+const switchHreflang = localeMeta[c.ui.languageSwitch.locale].hreflang;
+---
+
+<BaseLayout
+  seo={c.seo}
+  person={c.person}
+  skipLinkLabel={c.ui.skipLink}
+  path={localeMeta[locale].path}
+  locale={locale}
+>
+  <SiteHeader
+    nav={c.nav}
+    ui={c.ui}
+    homeHref={`#${c.hero.id}`}
+    languageHref={switchHref}
+    languageHreflang={switchHreflang}
+  />
+
+  <main id="conteudo" tabindex="-1">
+    <Hero hero={c.hero} cvHref={cvHref} id={c.hero.id}>
+      <TracePanel slot="aside" trace={c.trace} />
+    </Hero>
+    <TechStrip items={c.tech} label={c.ui.techStripLabel} />
+    <ServicesGrid section={c.servicesSection} services={c.services} />
+    <ProjectsSection
+      section={c.projectsSection}
+      projects={c.projects}
+      githubHref={c.person.github}
+      carouselLabel={c.ui.projectsCarouselLabel}
+      tagsLabel={c.ui.techStripLabel}
+    />
+    <ExperienceList section={c.experienceSection} items={c.experience} />
+    <AboutSection about={c.about} resolveHref={withBase} />
+    <ContactCTA contact={c.contact} linkedin={c.person.linkedin} email={c.person.email} />
+  </main>
+
+  <SiteFooter name={c.person.name} tagline={c.footer.tagline} />
+  <MobileActionBar ui={c.ui} cvHref={cvHref} email={c.person.email} />
+</BaseLayout>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

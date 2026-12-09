@@ -1,0 +1,41 @@
+---
+/**
+ * Atom: Icon — SVG inline de traço. Decorativo por defeito (aria-hidden);
+ * passa `label` só quando o ícone transmite informação sozinho.
+ */
+import { icons, type IconName } from './icons';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  strokeWidth?: number;
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 24, strokeWidth = 1.8, label, class: className } = Astro.props;
+const a11y = label
+  ? { role: 'img' as const, 'aria-label': label }
+  : { 'aria-hidden': 'true' as const };
+---
+
+<svg
+  class:list={['icon', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  focusable="false"
+  {...a11y}
+  set:html={icons[name]}
+/>
+
+<style>
+  .icon {
+    flex: none;
+  }
+</style>

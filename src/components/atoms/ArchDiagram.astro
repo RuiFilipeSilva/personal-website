@@ -1,0 +1,129 @@
+---
+/**
+ * Atom: ArchDiagram — diagrama de arquitetura em SVG inline, no estilo do site.
+ * Os nós e as ligações vêm dos dados (coordenadas num viewBox 400×225, 16:9).
+ * As ligações são em cotovelo: da direita do nó de origem para a esquerda do destino.
+ */
+import type { Diagram } from '../../data/types';
+
+interface Props {
+  diagram: Diagram;
+  /** Descrição para leitores de ecrã. */
+  label: string;
+  /** Prefixo único para os ids internos do SVG (há vários diagramas na página). */
+  uid: string;
+}
+
+const { diagram, label, uid } = Astro.props;
+const byId = new Map(diagram.nodes.map((n) => [n.id, n]));
+const markerId = `${uid}-arrow`;
+
+const edges = diagram.edges.flatMap((e) => {
+  const a = byId.get(e.from);
+  const b = byId.get(e.to);
+  if (!a || !b) return [];
+  const x1 = a.x + a.w;
+  const y1 = a.y + a.h / 2;
+  const x2 = b.x - 3;
+  const y2 = b.y + b.h / 2;
+  const mid = Math.round((x1 + x2) / 2);
+  const d = y1 === y2 ? `M${x1} ${y1}H${x2}` : `M${x1} ${y1}H${mid}V${y2}H${x2}`;
+  return [{ d, dashed: e.dashed ?? false }];
+});
+---
+
+<svg class="diagram" viewBox="0 0 400 225" role="img" aria-label={label}>
+  <defs>
+    <marker
+      id={markerId}
+      viewBox="0 0 8 8"
+      refX="7"
+      refY="4"
+      markerWidth="7"
+      markerHeight="7"
+      orient="auto-start-reverse"
+    >
+      <path d="M0 0L8 4L0 8z" class="arrow-head"></path>
+    </marker>
+  </defs>
+
+  <g class="edges">
+    {edges.map((e) => (
+      <path
+        d={e.d}
+        class:list={['edge', { 'edge--dashed': e.dashed }]}
+        marker-end={`url(#${markerId})`}
+      />
+    ))}
+  </g>
+
+  {diagram.nodes.map((n) => {
+    const cx = n.x + n.w / 2;
+    const cy = n.y + n.h / 2;
+    return (
+      <g class:list={['node', `node--${n.tone ?? 'default'}`]}>
+        <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="8" />
+        <text x={cx} y={n.sub ? cy - 4 : cy + 6} class="label">
+          {n.label}
+        </text>
+        {n.sub && (
+          <text x={cx} y={cy + 14} class="sub">
+            {n.sub}
+          </text>
+        )}
+      </g>
+    );
+  })}
+</svg>
+
+<style>
+  .diagram {
+    width: 100%;
+    height: 100%;
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--color-border-strong);
+    stroke-width: 1.5;
+  }
+
+  .edge--dashed {
+    stroke-dasharray: 4 4;
+  }
+
+  .arrow-head {
+    fill: var(--color-border-strong);
+  }
+
+  .node rect {
+    fill: var(--color-surface);
+    stroke: var(--color-border-strong);
+    stroke-width: 1.5;
+  }
+
+  .node--accent rect {
+    stroke: var(--color-accent);
+  }
+
+  text {
+    text-anchor: middle;
+  }
+
+  .label {
+    fill: var(--color-text);
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .node--accent .label {
+    fill: var(--color-accent);
+  }
+
+  .sub {
+    fill: var(--color-accent-2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+</style>

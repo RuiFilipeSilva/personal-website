@@ -1,0 +1,127 @@
+---
+/**
+ * Organism: ProjectsSection — carrossel horizontal com scroll-snap no mobile (sem JS),
+ * grelha de 2 colunas a partir de 960px.
+ */
+import SectionHeading from '../molecules/SectionHeading.astro';
+import ProjectCard from '../molecules/ProjectCard.astro';
+import type { Project, SectionMeta } from '../../data/types';
+
+interface Props {
+  section: SectionMeta & { githubLabel: string };
+  projects: Project[];
+  githubHref: string;
+  carouselLabel: string;
+  tagsLabel: string;
+}
+
+const { section, projects, githubHref, carouselLabel, tagsLabel } = Astro.props;
+const headingId = `${section.id}-title`;
+---
+
+<section id={section.id} class="projects" aria-labelledby={headingId}>
+  <div class="container">
+    <SectionHeading eyebrow={section.eyebrow} title={section.title} id={headingId}>
+      <a slot="action" class="github" href={githubHref} target="_blank" rel="noopener noreferrer">
+        {section.githubLabel}
+      </a>
+    </SectionHeading>
+  </div>
+
+  <div class="scroller" role="region" aria-label={carouselLabel} tabindex="0">
+    <ul class="track">
+      {projects.map((project) => (
+        <li>
+          <ProjectCard
+            title={project.title}
+            context={project.context}
+            text={project.text}
+            tags={project.tags}
+            metric={project.metric}
+            image={project.image}
+            diagram={project.diagram}
+            imageAlt={project.imageAlt}
+            imagePlaceholder={project.imagePlaceholder}
+            tagsLabel={tagsLabel}
+          />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .projects {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-block: var(--section-pad);
+    background: var(--color-bg-alt);
+    border-block: 1px solid var(--color-border);
+  }
+
+  .github {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+  }
+
+  .scroller {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+
+  .scroller:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .track {
+    display: flex;
+    gap: 14px;
+    width: max-content;
+    padding-inline: var(--gutter);
+    padding-bottom: var(--space-2);
+  }
+
+  .track > li {
+    width: min(340px, calc(100vw - 2 * var(--gutter) - 24px));
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 640px) {
+    .track > li {
+      width: 380px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .projects {
+      gap: 40px;
+    }
+
+    .scroller {
+      overflow: visible;
+      max-width: calc(var(--container) + 2 * var(--gutter));
+      margin-inline: auto;
+      width: 100%;
+    }
+
+    .track {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      width: auto;
+      padding-bottom: 0;
+    }
+
+    .track > li {
+      width: auto;
+    }
+  }
+</style>

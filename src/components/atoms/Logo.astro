@@ -1,0 +1,47 @@
+---
+/**
+ * Atom: Logo — "● rui.silva" em mono; o ● na cor de acento e o sufixo em texto subtil.
+ */
+interface Props {
+  href: string;
+  name?: string;
+  suffix?: string;
+  /** Nome acessível do link. */
+  label?: string;
+}
+
+const { href, name = 'rui', suffix = '.silva', label = 'Rui Silva — início' } = Astro.props;
+---
+
+<a class="logo" href={href} aria-label={label}>
+  <span class="dot" aria-hidden="true">
+    ●
+  </span>
+  <!-- prettier-ignore -->
+  <span aria-hidden="true">{name}<span class="suffix">{suffix}</span></span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    color: var(--color-text);
+  }
+
+  .dot {
+    color: var(--color-accent);
+    font-size: 0.75em;
+  }
+
+  .suffix {
+    color: var(--color-text-subtle);
+  }
+
+  .logo:hover .suffix {
+    color: inherit;
+  }
+</style>

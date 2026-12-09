@@ -1,0 +1,37 @@
+---
+/**
+ * Atom: Eyebrow — linha curta em mono por cima de um título (ex. "01 / serviços").
+ */
+interface Props {
+  text: string;
+  tone?: 'accent' | 'subtle';
+  as?: 'p' | 'span';
+}
+
+const { text, tone = 'accent', as: Element = 'p' } = Astro.props;
+---
+
+<Element class:list={['eyebrow', `eyebrow--${tone}`]}>{text}</Element>
+
+<style>
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 640px) {
+    .eyebrow {
+      font-size: 0.875rem;
+    }
+  }
+
+  .eyebrow--accent {
+    color: var(--color-accent);
+  }
+
+  .eyebrow--subtle {
+    color: var(--color-text-subtle);
+  }
+</style>

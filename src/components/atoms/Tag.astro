@@ -1,0 +1,29 @@
+---
+/**
+ * Atom: Tag — etiqueta de tecnologia em mono, em forma de pílula.
+ */
+interface Props {
+  as?: 'span' | 'li';
+}
+
+const { as: Element = 'span' } = Astro.props;
+---
+
+<Element class="tag">
+  <slot />
+</Element>
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+</style>

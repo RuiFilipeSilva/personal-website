@@ -1,0 +1,125 @@
+---
+/**
+ * Atom: Button — sempre um <a> (todas as ações do site são navegação).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary' | 'dark' | 'outline-dark';
+  size?: 'md' | 'lg';
+  /** Ocupa a largura toda do contentor. */
+  block?: boolean;
+  /** `true` ou o nome de ficheiro sugerido. */
+  download?: boolean | string;
+  external?: boolean;
+  ariaLabel?: string;
+  class?: string;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  block = false,
+  download,
+  external = false,
+  ariaLabel,
+  class: className,
+} = Astro.props;
+
+const attrs: HTMLAttributes<'a'> = {};
+if (download) attrs.download = download === true ? '' : download;
+if (external) {
+  attrs.target = '_blank';
+  attrs.rel = 'noopener noreferrer';
+}
+if (ariaLabel) attrs['aria-label'] = ariaLabel;
+---
+
+<a
+  href={href}
+  class:list={['btn', `btn--${variant}`, `btn--${size}`, { 'btn--block': block }, className]}
+  {...attrs}
+>
+  <slot />
+</a>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .btn--lg {
+    min-height: 52px;
+    padding: 14px 24px;
+  }
+
+  .btn--block {
+    display: flex;
+    width: 100%;
+  }
+
+  .btn--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .btn--primary:hover {
+    background: var(--color-text);
+    color: var(--color-on-accent);
+  }
+
+  .btn--secondary {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .btn--secondary:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  /* Variantes para usar sobre fundo de acento (ContactCTA). */
+  .btn--dark {
+    background: var(--color-on-accent);
+    color: var(--color-text);
+  }
+
+  .btn--dark:hover {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+
+  .btn--outline-dark {
+    border: 2px solid var(--color-on-accent);
+    color: var(--color-on-accent);
+  }
+
+  .btn--outline-dark:hover {
+    background: var(--color-on-accent);
+    color: var(--color-accent);
+  }
+
+  .btn--dark:focus-visible,
+  .btn--outline-dark:focus-visible {
+    outline-color: var(--color-on-accent);
+  }
+</style>

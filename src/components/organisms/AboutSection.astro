@@ -1,0 +1,140 @@
+---
+/**
+ * Organism: AboutSection — foto (ou placeholder), título, texto e ligações.
+ */
+import { Picture } from 'astro:assets';
+import SectionHeading from '../molecules/SectionHeading.astro';
+import type { About } from '../../data/types';
+
+interface Props {
+  about: About;
+  /** Resolve hrefs internos (ex. o CV) com o `base` do site. */
+  resolveHref?: (href: string) => string;
+}
+
+const { about, resolveHref = (h: string) => h } = Astro.props;
+const headingId = `${about.id}-title`;
+const isExternal = (href: string) => /^https?:/.test(href);
+
+// A moldura segue a proporção da foto (sem cortes); sem foto, usa 280×320.
+const PHOTO_WIDTH = 280;
+const photoHeight = about.photo
+  ? Math.round((PHOTO_WIDTH * about.photo.height) / about.photo.width)
+  : 320;
+---
+
+<section id={about.id} class="about" aria-labelledby={headingId}>
+  <div class="container inner">
+    <div class="photo" style={`--photo-ratio:${PHOTO_WIDTH} / ${photoHeight}`}>
+      {about.photo ? (
+        <Picture
+          src={about.photo}
+          alt={about.photoAlt}
+          formats={['avif', 'webp']}
+          widths={[280, 560]}
+          sizes="280px"
+          width={PHOTO_WIDTH}
+          height={photoHeight}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <span class="placeholder">{about.photoPlaceholder}</span>
+      )}
+    </div>
+    <div class="copy">
+      <SectionHeading eyebrow={about.eyebrow} title={about.title} id={headingId} />
+      <p class="text">{about.text}</p>
+      <ul class="links">
+        {about.links.map((link) => (
+          <li>
+            <a
+              href={resolveHref(link.href)}
+              {...(isExternal(link.href)
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : { type: 'application/pdf' })}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .inner {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--section-pad);
+  }
+
+  .photo {
+    display: grid;
+    place-items: center;
+    width: min(280px, 100%);
+    aspect-ratio: var(--photo-ratio, 280 / 320);
+    overflow: hidden;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .photo :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .placeholder {
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .text {
+    max-width: 62ch;
+    color: var(--color-text-muted);
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+    line-height: 1.65;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-size: 0.9375rem;
+  }
+
+  @media (min-width: 768px) {
+    .inner {
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: var(--space-7);
+      align-items: center;
+    }
+  }
+</style>

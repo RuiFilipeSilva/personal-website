@@ -1,0 +1,51 @@
+---
+/**
+ * Organism: ServicesGrid — acordeão no mobile (o primeiro aberto), grelha de 3 colunas no desktop.
+ */
+import SectionHeading from '../molecules/SectionHeading.astro';
+import ServiceCard from '../molecules/ServiceCard.astro';
+import type { SectionMeta, Service } from '../../data/types';
+
+interface Props {
+  section: SectionMeta;
+  services: Service[];
+}
+
+const { section, services } = Astro.props;
+const headingId = `${section.id}-title`;
+---
+
+<section id={section.id} class="section container" aria-labelledby={headingId}>
+  <SectionHeading eyebrow={section.eyebrow} title={section.title} id={headingId} />
+  <ul class="grid">
+    {services.map((service, i) => (
+      <li>
+        <ServiceCard icon={service.icon} title={service.title} text={service.text} open={i === 0} />
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 960px) {
+    .section {
+      gap: 40px;
+    }
+
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+</style>

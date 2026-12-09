@@ -1,0 +1,48 @@
+---
+/**
+ * Molecule: TraceRow — label de um span + SpanBar.
+ * Num contentor estreito, a label fica por cima da barra; com espaço, lado a lado.
+ * (usa container queries: o pai tem de definir `container-type: inline-size`.)
+ */
+import SpanBar from '../atoms/SpanBar.astro';
+
+interface Props {
+  label: string;
+  depth?: number;
+  offset?: number;
+  width: number;
+  color?: 'accent' | 'cyan';
+  index?: number;
+}
+
+const { label, depth = 0, offset = 0, width, color = 'accent', index = 0 } = Astro.props;
+const prefix = depth > 0 ? '└ ' : '';
+---
+
+<div class="row" style={`--depth:${Math.max(0, depth - 1)}`}>
+  <span class="label">{`${prefix}${label}`}</span>
+  <SpanBar offset={offset} width={width} color={color} index={index} />
+</div>
+
+<style>
+  .row {
+    display: grid;
+    gap: var(--space-1);
+    align-items: center;
+  }
+
+  .label {
+    padding-inline-start: calc(var(--depth) * 2ch);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @container (min-width: 420px) {
+    .row {
+      grid-template-columns: 17ch minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+  }
+</style>

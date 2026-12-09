@@ -1,0 +1,159 @@
+---
+/**
+ * Organism: SiteHeader.
+ * Mobile: logo + botão de menu (44×44) que abre um painel com <details> — sem JS.
+ *   O estado aberto/fechado é exposto nativamente aos leitores de ecrã (expanded/collapsed).
+ * ≥ 960px: header fixo no topo, nav horizontal e botão "Contactar".
+ * O seletor de língua (link simples, sem JS) está sempre visível.
+ */
+import Logo from '../atoms/Logo.astro';
+import Icon from '../atoms/Icon.astro';
+import Button from '../atoms/Button.astro';
+import NavLinks from '../molecules/NavLinks.astro';
+import type { Link, Ui } from '../../data/types';
+
+interface Props {
+  nav: Link[];
+  ui: Ui;
+  homeHref?: string;
+  /** URL da página na outra língua. */
+  languageHref: string;
+  languageHreflang: string;
+}
+
+const { nav, ui, homeHref = '#topo', languageHref, languageHreflang } = Astro.props;
+const { languageSwitch } = ui;
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <Logo href={homeHref} label={ui.homeLabel} />
+
+    <NavLinks items={nav} label={ui.mainNavLabel} class="desktop-only" />
+    <div class="actions">
+      <a class="lang" href={languageHref} hreflang={languageHreflang} lang={languageHreflang}>
+        {languageSwitch.label}
+        <span class="visually-hidden"> — {languageSwitch.hint}</span>
+      </a>
+      <Button href={ui.contact.href} class="desktop-only">
+        {ui.contact.label}
+      </Button>
+
+      <details class="menu mobile-only">
+        <summary aria-label={ui.openMenu}>
+          <Icon name="menu" size={20} strokeWidth={2} class="icon-open" />
+          <Icon name="close" size={20} strokeWidth={2} class="icon-close" />
+        </summary>
+        <div class="panel">
+          <NavLinks items={nav} label={ui.mainNavLabel} variant="stacked" />
+          <Button href={ui.contact.href} block size="lg">
+            {ui.contact.label}
+          </Button>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 10;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .bar {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    min-height: 68px;
+  }
+
+  /* As classes vão para o elemento raiz de componentes filhos: precisam de :global. */
+  .bar :global(.desktop-only) {
+    display: none;
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .lang {
+    display: grid;
+    place-items: center;
+    min-width: var(--tap);
+    height: var(--tap);
+    padding-inline: var(--space-2);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    border-radius: var(--radius-md);
+  }
+
+  .lang:hover {
+    color: var(--color-accent);
+  }
+
+  summary {
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  summary :global(.icon-close),
+  .menu[open] summary :global(.icon-open) {
+    display: none;
+  }
+
+  .menu[open] summary :global(.icon-close) {
+    display: block;
+  }
+
+  .panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-2) var(--gutter) var(--space-5);
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  @media (min-width: 960px) {
+    .site-header {
+      position: sticky;
+      top: 0;
+      background: rgb(11 14 17 / 0.92);
+    }
+
+    .bar :global(.desktop-only) {
+      display: flex;
+    }
+
+    .mobile-only {
+      display: none;
+    }
+  }
+</style>

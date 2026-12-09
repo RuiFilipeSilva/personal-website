@@ -1,0 +1,145 @@
+---
+/**
+ * BaseLayout — <head> completo (SEO, Open Graph, Twitter, JSON-LD, fontes) e skip link.
+ * Tudo é alimentado por props; os valores por defeito vêm de `src/data/`.
+ */
+import '../styles/tokens.css';
+import '../styles/reset.css';
+import '../styles/global.css';
+import { fontFaceCss, preloadFont } from '../styles/fonts';
+import { absoluteUrl, withBase } from '../utils/url';
+import { defaultLocale, localeMeta, type Locale } from '../data';
+import type { Person, Seo } from '../data/types';
+
+interface Props {
+  seo: Seo;
+  person: Person;
+  skipLinkLabel: string;
+  /** Caminho da página, relativo ao `base` (ex. "/" ou "/en/"). */
+  path?: string;
+  /** Caminho em `public/` da imagem Open Graph (1200×630). */
+  ogImage?: string;
+  noindex?: boolean;
+  /** Inclui o JSON-LD Person (só na página principal). */
+  structuredData?: boolean;
+  locale?: Locale;
+}
+
+const {
+  seo,
+  person,
+  skipLinkLabel,
+  path = '/',
+  ogImage = '/og-image.png',
+  noindex = false,
+  structuredData = true,
+  locale = defaultLocale,
+} = Astro.props;
+
+const site = Astro.site;
+const canonical = absoluteUrl(path, site);
+const ogImageUrl = absoluteUrl(ogImage, site);
+const homeUrl = absoluteUrl('/', site);
+
+// hreflang: todas as línguas publicadas + x-default (a versão portuguesa).
+const alternates = [
+  ...Object.values(localeMeta).map((m) => ({ lang: m.hreflang, href: absoluteUrl(m.path, site) })),
+  { lang: 'x-default', href: absoluteUrl(localeMeta[defaultLocale].path, site) },
+];
+const ogLocaleAlternates = Object.entries(localeMeta)
+  .filter(([l]) => l !== locale)
+  .map(([, m]) => m.ogLocale);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${homeUrl}#person`,
+  name: person.name,
+  jobTitle: person.jobTitle,
+  url: homeUrl,
+  image: ogImageUrl,
+  email: `mailto:${person.email}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: person.locality,
+    addressRegion: person.region,
+    addressCountry: person.country,
+  },
+  sameAs: [person.linkedin, person.github],
+  knowsAbout: person.knowsAbout,
+  alumniOf: person.alumniOf.map((org) => ({
+    '@type': 'EducationalOrganization',
+    name: org.name,
+    ...(org.url ? { url: org.url } : {}),
+  })),
+  worksFor: {
+    '@type': 'Organization',
+    name: person.worksFor.name,
+    ...(person.worksFor.url ? { url: person.worksFor.url } : {}),
+  },
+};
+---
+
+<!doctype html>
+<html lang={seo.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="author" content={person.name} />
+    <meta name="theme-color" content="#0B0E11" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Fontes: preload só da fonte do H1; o resto carrega com font-display: swap. -->
+    <link rel="preload" href={preloadFont} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontFaceCss} />
+
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+
+    {!noindex &&
+      alternates.length > 2 &&
+      alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={alt.href} />)}
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={person.name} />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={seo.ogImageAlt} />
+    <meta property="og:locale" content={seo.ogLocale} />
+    {ogLocaleAlternates.map((l) => (
+      <meta property="og:locale:alternate" content={l} />
+    ))}
+    <meta property="profile:first_name" content={person.name.split(' ')[0]} />
+    <meta property="profile:last_name" content={person.name.split(' ').slice(1).join(' ')} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:description" content={seo.description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={seo.ogImageAlt} />
+
+    {structuredData && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">
+      {skipLinkLabel}
+    </a>
+    <slot />
+  </body>
+</html>

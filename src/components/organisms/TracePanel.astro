@@ -1,0 +1,88 @@
+---
+/**
+ * Organism: TracePanel — waterfall de um trace distribuído.
+ * É uma imagem para as tecnologias de apoio (role="img" + aria-label):
+ * o conteúdo é decorativo e o aria-label descreve-o.
+ */
+import TraceRow from '../molecules/TraceRow.astro';
+import type { Trace } from '../../data/types';
+
+interface Props {
+  trace: Trace;
+}
+
+const { trace } = Astro.props;
+---
+
+<div class="panel" role="img" aria-label={trace.ariaLabel}>
+  <div class="head">
+    <span>{trace.title}</span>
+    <span class="status">{trace.status}</span>
+  </div>
+  <div class="rows">
+    {trace.spans.map((span, i) => (
+      <TraceRow
+        label={span.label}
+        depth={span.depth}
+        offset={span.offset}
+        width={span.width}
+        color={span.color}
+        index={i}
+      />
+    ))}
+  </div>
+  <p class="foot">{trace.footer}</p>
+</div>
+
+<style>
+  .panel {
+    container-type: inline-size;
+    padding: 18px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .head {
+    display: flex;
+    gap: var(--space-3);
+    justify-content: space-between;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-subtle);
+  }
+
+  .status {
+    color: var(--color-accent);
+  }
+
+  .rows {
+    display: grid;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+  }
+
+  .foot {
+    margin-top: var(--space-4);
+    color: var(--color-text-subtle);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 640px) {
+    .panel {
+      padding: var(--space-5);
+      font-size: var(--fs-mono);
+    }
+
+    .rows {
+      gap: 14px;
+      padding-top: 18px;
+    }
+
+    .foot {
+      margin-top: 20px;
+    }
+  }
+</style>

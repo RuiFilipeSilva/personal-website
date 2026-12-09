@@ -1,0 +1,62 @@
+---
+/**
+ * Organism: MobileActionBar — barra de ações fixa no fundo (só no mobile):
+ * "Descarregar CV" + botão de email só com ícone. Escondida a partir de 960px.
+ * Tem de ser o último filho do <body> para que `position: sticky; bottom: 0`
+ * a mantenha colada ao fundo durante toda a página.
+ */
+import Button from '../atoms/Button.astro';
+import Icon from '../atoms/Icon.astro';
+import type { Ui } from '../../data/types';
+
+interface Props {
+  ui: Ui;
+  cvHref: string;
+  email: string;
+}
+
+const { ui, cvHref, email } = Astro.props;
+---
+
+<aside class="action-bar" aria-label={ui.mobileActionsLabel}>
+  <Button href={cvHref} block download class="cv">
+    <Icon name="download" size={18} strokeWidth={2} />
+    {ui.downloadCv}
+  </Button>
+  <a class="mail" href={`mailto:${email}`} aria-label={ui.emailLabel}>
+    <Icon name="mail" size={20} strokeWidth={2} />
+  </a>
+</aside>
+
+<style>
+  .action-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    gap: 10px;
+    padding: var(--space-3) var(--gutter) max(var(--space-4), env(safe-area-inset-bottom));
+    background: rgb(11 14 17 / 0.96);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .action-bar :global(.cv) {
+    flex: 1;
+  }
+
+  .mail {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    min-height: var(--tap);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+  }
+
+  @media (min-width: 960px) {
+    .action-bar {
+      display: none;
+    }
+  }
+</style>

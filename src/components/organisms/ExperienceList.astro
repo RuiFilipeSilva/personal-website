@@ -1,0 +1,48 @@
+---
+/**
+ * Organism: ExperienceList — lista ordenada do percurso profissional e da formação.
+ */
+import SectionHeading from '../molecules/SectionHeading.astro';
+import ExperienceItem from '../molecules/ExperienceItem.astro';
+import type { Experience, SectionMeta } from '../../data/types';
+
+interface Props {
+  section: SectionMeta;
+  items: Experience[];
+}
+
+const { section, items } = Astro.props;
+const headingId = `${section.id}-title`;
+---
+
+<section id={section.id} class="section container" aria-labelledby={headingId}>
+  <SectionHeading eyebrow={section.eyebrow} title={section.title} id={headingId} />
+  <ol>
+    {items.map((item) => (
+      <ExperienceItem
+        period={item.period}
+        role={item.role}
+        org={item.org}
+        current={item.current ?? false}
+      />
+    ))}
+  </ol>
+</section>
+
+<style>
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  ol {
+    border-top: 1px solid var(--color-border);
+  }
+
+  @media (min-width: 960px) {
+    .section {
+      gap: 40px;
+    }
+  }
+</style>
